@@ -1,0 +1,8 @@
+deps/
+QuickGit.app/
+.DS_Store
+build/
+dist/
+*.jks
+*.keystore
+local.properties
