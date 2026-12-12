@@ -15,6 +15,11 @@ static const char *strcasestr(const char *text, const char *part) {
     return NULL;
 }
 #endif
+#ifdef __APPLE__
+#define MOD_KEY "Cmd"
+#else
+#define MOD_KEY "Ctrl"
+#endif
 enum View { LIST, CHANGE, CODE };
 enum Modal { NONE, ACCOUNT, NEWPR, REVIEW, COMMENT, BRANCH, CONFIRM };
 static const char *events[] = {"COMMENT", "APPROVE", "REQUEST_CHANGES"};
@@ -446,10 +451,12 @@ static void process(Job *j) {
         next_page(REPOS);
         break;
     case REPOS:
+#ifndef __ANDROID__
         if (!*repo && count(db[REPOS])) {
             J *r = at(db[REPOS], 0);
             choose(s(r, "full_name"), s(r, "default_branch"));
         }
+#endif
         break;
     case REPO:
         cp(branch, s(db[op], "default_branch"));
@@ -563,7 +570,7 @@ static void sidebar(void) {
     Rectangle profile = R(10, H - 63, side - 21, 54);
     if (hot(profile)) {
         box(profile, 7, HOVER);
-        cp(tip, "Accounts and appearance   Cmd ,");
+        cp(tip, "Accounts and appearance   " MOD_KEY " ,");
     }
     avatar(39, H - 36, me(), 17);
     fit(boldFont, 17, 68, H - 46, 144, INK, me());
@@ -597,9 +604,9 @@ static void header(void) {
         }
         atX += r.width + 6;
     }
-    if (btn(R(W - 198, 16, 37, 36), I_REFRESH, "", false, "Refresh   Cmd R"))
+    if (btn(R(W - 198, 16, 37, 36), I_REFRESH, "", false, "Refresh   " MOD_KEY " R"))
         refresh();
-    if (btn(R(W - 149, 16, 126, 36), I_ADD, "New PR", true, "Create pull request   Cmd N"))
+    if (btn(R(W - 149, 16, 126, 36), I_ADD, "New PR", true, "Create pull request   " MOD_KEY " N"))
         open_modal(NEWPR);
 }
 static const char *age(const char *iso) {
@@ -865,10 +872,11 @@ static void viewer(int x, int y) {
         }
     }
     right -= 116;
-    if (btn(R(right, y + 10, 110, 33), I_LINK, "Copy link", false, "Line permalink   Cmd Shift C"))
+    if (btn(R(right, y + 10, 110, 33), I_LINK, "Copy link", false,
+            "Line permalink   " MOD_KEY " Shift C"))
         copy_selection(true);
     right -= 40;
-    if (btn(R(right, y + 10, 34, 33), I_COPY, "", false, "Copy selected code   Cmd C"))
+    if (btn(R(right, y + 10, 34, 33), I_COPY, "", false, "Copy selected code   " MOD_KEY " C"))
         copy_selection(false);
     icon(I_FILE, x + 21, y + 26, MUTED);
     fit(boldFont, 16, x + 40, y + 26, right - x - 54, INK, filename);
@@ -969,9 +977,9 @@ static void viewer(int x, int y) {
     fill(R(x, H - 33, w, 33), SIDE);
     fill(R(x, H - 33, w, 1), BORDER);
     small(x + 14, H - 17, MUTED,
-          sel < 0
-              ? "Drag to select   /   Right-click to copy link"
-              : f("%d lines selected    /    Cmd C  code     Cmd Shift C  link", abs(sel - endSel) + 1));
+          sel < 0 ? "Drag to select   /   Right-click to copy link"
+                  : f("%d lines selected    /    " MOD_KEY " C  code     " MOD_KEY " Shift C  link",
+                      abs(sel - endSel) + 1));
     if (codeX > 0 && btn(R(W - 94, H - 30, 80, 26), I_BACK, "Start", false, NULL))
         codeX = 0;
 }
@@ -1565,7 +1573,9 @@ static Font load(const char *name) {
     SetTextureFilter(ft.texture, TEXTURE_FILTER_BILINEAR);
     return ft;
 }
-#ifndef UNIT_TEST
+#ifdef __ANDROID__
+#include "mobile.h"
+#elif !defined(UNIT_TEST)
 int main(int argc, char **argv) {
     readOnly = argc > 1 && eq(argv[1], "--read-only");
     smoke = readOnly && argc > 2 && eq(argv[2], "--smoke");

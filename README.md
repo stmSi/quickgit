@@ -1,3 +1,3 @@
 # QuickGit
 
-Native GitHub client in C and raylib. [Builds](https://github.com/stmSi/quickgit/actions/workflows/build.yml) · [GitHub CLI](https://cli.github.com/) for desktop sign-in.
+Native GitHub client for Linux, Windows, macOS and Android. [Builds](https://github.com/stmSi/quickgit/actions/workflows/build.yml) · [Setup](docs/BUILD.md)

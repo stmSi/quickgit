@@ -1,6 +1,9 @@
 #pragma once
 #include "raylib.h"
 #include "core.h"
+#ifdef __ANDROID__
+#include "bridge.h"
+#endif
 #include <math.h>
 #include <stdarg.h>
 #include <time.h>
@@ -40,7 +43,11 @@ static void notify(const char *msg) {
     until = GetTime() + 3.6;
 }
 static void copy(const char *v) {
+#ifdef __ANDROID__
+    mobile_copy(v);
+#else
     SetClipboardText(v);
+#endif
     notify("Copied to clipboard");
 }
 static bool hot(Rectangle r) {

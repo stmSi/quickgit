@@ -294,6 +294,8 @@ Job *take(void) {
     return j;
 }
 void start_workers(void) {
+    quitting = false;
+    queued = 0;
 #ifndef __ANDROID__
     curl_global_init(CURL_GLOBAL_DEFAULT);
 #endif
