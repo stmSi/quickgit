@@ -32,9 +32,6 @@ ifdef MAC
 else
 	mkdir -p build/QuickGit/assets
 	cp assets/*.ttf assets/*.txt build/QuickGit/assets/
-ifeq ($(OS),Windows_NT)
-	cp /etc/ssl/certs/ca-bundle.crt build/QuickGit/assets/curl-ca-bundle.crt
-endif
 endif
 	$(CC) $(FLAGS) $(SRC) $(LIBS) $(GUI) -o $@
 ifdef MAC

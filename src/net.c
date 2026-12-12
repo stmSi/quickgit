@@ -145,7 +145,8 @@ static void execute(void *curl, Job *j, const char *bearer) {
 #define SET(k, v) curl_easy_setopt(curl, CURLOPT_##k, v)
     SET(URL, url);
 #ifdef _WIN32
-    SET(CAINFO, "curl-ca-bundle.crt");
+    SET(CAINFO, NULL);
+    SET(SSL_OPTIONS, (long)CURLSSLOPT_NATIVE_CA);
 #endif
     SET(HTTPHEADER, hs);
     SET(USERAGENT, "QuickGit/1.0");
